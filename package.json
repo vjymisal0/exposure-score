@@ -1,6 +1,6 @@
 {
   "name": "exposure-score",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
@@ -44,7 +44,11 @@
   "bugs": {
     "url": "https://github.com/vjymisal0/exposure-score/issues"
   },
-  "author": "Vijay Misal <misalvijay153@gmail.com>",
+  "author": {
+    "name": "Vijay Misal",
+    "email": "misalvijay153@gmail.com",
+    "url": "https://github.com/vjymisal0"
+  },
   "license": "MIT",
   "dependencies": {
     "sharp": "0.35.5"
