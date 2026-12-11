@@ -1,7 +1,10 @@
 {
   "name": "exposure-score",
-  "version": "1.0.7",
-  "funding": "https://github.com/sponsors/vjymisal0",
+  "version": "1.0.8",
+  "funding": [
+    "https://github.com/sponsors/vjymisal0",
+    "https://buymeacoffee.com/vjymisal0"
+  ],
   "description": "Detect over- or under-exposed photos (0-1 score) using luminance histogram analysis",
   "type": "module",
   "main": "./src/index.js",
