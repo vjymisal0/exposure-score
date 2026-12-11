@@ -70,3 +70,7 @@ MIT
 ## Limitations
 
 Exposure scores are histogram-based signals and do not understand scene intent, subject lighting, or artistic exposure.
+
+## Support
+
+[Sponsor this project on GitHub](https://github.com/sponsors/vjymisal0).
