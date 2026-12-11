@@ -1,13 +1,17 @@
 # exposure-score
 
-## Module format
-
-This package supports both ESM and CommonJS. CommonJS calls return the same Promises as the ESM API.
-
+[![npm version](https://img.shields.io/npm/v/exposure-score.svg)](https://www.npmjs.com/package/exposure-score)
+[![npm downloads](https://img.shields.io/npm/dm/exposure-score.svg)](https://www.npmjs.com/package/exposure-score)
+[![CI](https://github.com/vjymisal0/exposure-score/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/exposure-score/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 Detect over- or under-exposed photos. Returns a 0-1 score (1 = well-exposed) using luminance histogram analysis - crushed shadows, blown highlights, and overall brightness deviation.
 
 Companion to [`blur-score`](https://www.npmjs.com/package/blur-score): together they cover the two most common "is this photo actually usable" checks for upload pipelines.
+
+## Module format
+
+This package supports both ESM and CommonJS. CommonJS calls return the same Promises as the ESM API.
 
 ## Install
 
