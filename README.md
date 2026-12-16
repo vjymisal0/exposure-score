@@ -63,17 +63,15 @@ Returns `Promise<boolean>` - `true` when the score is below `threshold` (default
 2. Mean luminance and the fraction of near-black (`<= 4`) and near-white (`>= 251`) pixels are computed.
 3. Both signals are combined into a penalty, and `score = 1 - penalty`.
 
-## Known limitation
+## Limitations
+
+Exposure scores are histogram-based signals and do not understand scene intent, subject lighting, or artistic exposure.
 
 This measures brightness distribution, not photographic intent. A genuinely high-key photo (bright, airy, white background - common in product photography) or a low-key photo (dark, moody) can score low even though it was shot that way on purpose. In testing, a bright stock photo of light-colored flowers on a white background scored 0.09 ("overexposed") in its original, unaltered form, purely because its mean brightness sits far from mid-gray - not because it lost detail to clipping. If your images are intentionally high-key or low-key, tune `deviationWeight` down (or rely on the clipping ratios in `getExposureInfo` instead of the combined score, since clipping is a much less ambiguous signal of a genuine problem).
 
 ## License
 
 MIT
-
-## Limitations
-
-Exposure scores are histogram-based signals and do not understand scene intent, subject lighting, or artistic exposure.
 
 ## Support
 
