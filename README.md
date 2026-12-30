@@ -19,17 +19,17 @@ This package supports both ESM and CommonJS. CommonJS calls return the same Prom
 npm install exposure-score
 ```
 
-Requires Node.js >= 18. Uses [`sharp`](https://sharp.pixelplumbing.com/) internally.
+Requires Node.js >= 20.9. Uses [`sharp`](https://sharp.pixelplumbing.com/) internally.
 
 ## Usage
 
 ```js
 import { getExposureScore, getExposureInfo, isPoorlyExposed } from 'exposure-score';
 
-const score = await getExposureScore('photo.jpg'); // e.g. 0.72
+const score = await getExposureScore('photo.jpg'); // e.g. 0.7265625
 
 const info = await getExposureInfo('photo.jpg');
-// { score: 0.72, mean: 103, clippedShadowsRatio: 0, clippedHighlightsRatio: 0, verdict: 'ok' }
+// { score: 0.7265625, mean: 103, clippedShadowsRatio: 0, clippedHighlightsRatio: 0, verdict: 'ok' }
 
 if (await isPoorlyExposed('photo.jpg', 0.5)) {
   console.warn('This photo is under- or over-exposed.');
@@ -48,22 +48,30 @@ Returns `Promise<number>` - a 0-1 exposure score.
 
 Returns `Promise<{ score, mean, clippedShadowsRatio, clippedHighlightsRatio, verdict }>` where `verdict` is `'underexposed' | 'overexposed' | 'ok'`.
 
+The verdict is `ok` at a score of 0.5 or more; this cutoff is fixed. Below it, the verdict depends only on the mean: `underexposed` under 128, otherwise `overexposed`. A fairly dark photo with large blown highlights is therefore called `underexposed`, so check the two clipping ratios as well.
+
 ### `isPoorlyExposed(input, threshold?, options?)`
 
-Returns `Promise<boolean>` - `true` when the score is below `threshold` (default `0.5`).
+Returns `Promise<boolean>` - `true` when the score is below `threshold` (default `0.5`, from 0 to 1).
 
 ### Options
 
 - `clipWeight` (default `6`): how heavily clipped (crushed-black or blown-white) pixels penalize the score.
 - `deviationWeight` (default `1.4`): how heavily the mean brightness deviating from mid-gray penalizes the score.
 
+Both must be finite numbers, 0 or more. `0` turns that check off.
+
+All functions reject with a `TypeError` when `options`, a weight or `threshold` has the wrong type, and with a `RangeError` when a number is out of range.
+
 ## How it works
 
 1. The image is converted to grayscale.
 2. Mean luminance and the fraction of near-black (`<= 4`) and near-white (`>= 251`) pixels are computed.
-3. Both signals are combined into a penalty, and `score = 1 - penalty`.
+3. Each signal becomes a penalty from 0 to 1, and `score = 1 - the larger penalty`.
 
 ## Limitations
+
+Transparent pixels count with the color stored under them, which is often black. Flatten a cut-out onto a background first.
 
 Exposure scores are histogram-based signals and do not understand scene intent, subject lighting, or artistic exposure.
 

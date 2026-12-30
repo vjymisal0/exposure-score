@@ -1,7 +1,7 @@
 export interface ExposureScoreOptions {
-  /** Weight applied to the fraction of clipped (crushed/blown) pixels. Default: 6. */
+  /** Weight applied to the fraction of clipped (crushed/blown) pixels. A finite number, 0 or more. Default: 6. */
   clipWeight?: number;
-  /** Weight applied to how far the mean brightness deviates from mid-gray. Default: 1.4. */
+  /** Weight applied to how far the mean brightness deviates from mid-gray. A finite number, 0 or more. Default: 1.4. */
   deviationWeight?: number;
 }
 
@@ -24,6 +24,8 @@ export function getExposureScore(
 
 /**
  * Returns the exposure score plus the underlying statistics and a verdict.
+ * The verdict is 'ok' at a score of 0.5 or more. Below that it depends only on
+ * the mean: 'underexposed' under 128, otherwise 'overexposed'.
  */
 export function getExposureInfo(
   input: string | Buffer | Uint8Array,
@@ -31,7 +33,8 @@ export function getExposureInfo(
 ): Promise<ExposureInfo>;
 
 /**
- * Determines whether an image is poorly exposed relative to a threshold.
+ * Determines whether an image is poorly exposed relative to a threshold,
+ * a number from 0 to 1. Default: 0.5.
  */
 export function isPoorlyExposed(
   input: string | Buffer | Uint8Array,

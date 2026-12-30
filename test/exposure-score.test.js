@@ -69,3 +69,48 @@ test('accepts a file path', async () => {
 test('rejects unsupported input types', async () => {
   await assert.rejects(() => getExposureScore(12345), TypeError);
 });
+
+test('rejects weights that cannot give a score', async () => {
+  const dark = await makeFlatJpeg(60);
+  for (const name of ['clipWeight', 'deviationWeight']) {
+    const message = new RegExp(`options\\.${name}`);
+    for (const weight of [-1, NaN, Infinity]) {
+      await assert.rejects(() => getExposureScore(dark, { [name]: weight }), { name: 'RangeError', message });
+      await assert.rejects(() => getExposureInfo(dark, { [name]: weight }), { name: 'RangeError', message });
+      await assert.rejects(() => isPoorlyExposed(dark, 0.5, { [name]: weight }), { name: 'RangeError', message });
+    }
+    for (const weight of ['6', true, {}]) {
+      await assert.rejects(() => getExposureScore(dark, { [name]: weight }), { name: 'TypeError', message });
+    }
+  }
+});
+
+test('rejects a threshold that is not a number from 0 to 1', async () => {
+  const black = await makeFlatJpeg(0);
+  for (const threshold of [-0.1, 50, NaN, Infinity]) {
+    await assert.rejects(() => isPoorlyExposed(black, threshold), { name: 'RangeError', message: /threshold/ });
+  }
+  for (const threshold of ['0.5', null, { clipWeight: 6 }]) {
+    await assert.rejects(() => isPoorlyExposed(black, threshold), { name: 'TypeError', message: /threshold/ });
+  }
+});
+
+test('rejects options that are not an object with a clear message', async () => {
+  const mid = await makeFlatJpeg(128);
+  for (const options of [null, 0.5, '6']) {
+    const expected = { name: 'TypeError', message: /options must be an object/ };
+    await assert.rejects(() => getExposureScore(mid, options), expected);
+    await assert.rejects(() => getExposureInfo(mid, options), expected);
+    await assert.rejects(() => isPoorlyExposed(mid, 0.5, options), expected);
+  }
+});
+
+test('keeps accepting zero weights, the ends of the threshold and missing values', async () => {
+  const dark = await makeFlatJpeg(60);
+  const score = await getExposureScore(dark);
+  assert.equal(await getExposureScore(dark, { clipWeight: 0, deviationWeight: 0 }), 1);
+  assert.equal(await getExposureScore(dark, { clipWeight: undefined, deviationWeight: null }), score);
+  assert.equal(await isPoorlyExposed(dark, 0), false);
+  assert.equal(await isPoorlyExposed(dark, 1), true);
+  assert.equal(await isPoorlyExposed(dark, undefined, undefined), true);
+});
